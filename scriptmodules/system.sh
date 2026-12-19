@@ -483,6 +483,10 @@ function get_platform() {
                         *imx8mm*)
                             __platform="imx8mm"
                             ;;
+                        # ArmSoM Sige5 vendor DTs may include rk3588 in the board name.
+                        *rk3576*)
+                            __platform="rk3576"
+                            ;;
                         *rk3588*)
                             __platform="rk3588"
                             ;;
@@ -536,6 +540,11 @@ function set_platform_defaults() {
     # add platform name and 32bit/64bit to platform flags
     __platform_flags=("$__platform" "$(getconf LONG_BIT)bit")
     __platform_arch=$(uname -m)
+
+    # set arm32on64 for 32bit arm userland running on 64bit aarch64 kernel
+    if [[ "$(getconf LONG_BIT)" == "32" ]] && [[ "$__platform_arch" == "aarch64" ]]; then
+        __platform_flags+=("arm32on64")
+    fi
 }
 
 function cpu_arm1176() {
@@ -696,6 +705,11 @@ function platform_imx8mm() {
     cpu_armv8 "cortex-a53"
     __platform_flags+=(x11 gles)
     [[ -d /sys/class/drm/card0/device/driver/etnaviv ]] && __platform_flags+=(mesa)
+}
+
+function platform_rk3576() {
+    cpu_armv8 "cortex-a72.cortex-a53"
+    __platform_flags+=(x11 gles gles3 gles31)
 }
 
 function platform_rk3588() {
